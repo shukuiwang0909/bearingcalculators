@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import FaqJsonLd from '../../components/FaqJsonLd.astro';
 import { BEARINGS, BEARING_BY_MODEL } from '../../data/bearing-models';
 import { CHINESE_FACTORIES, CHINESE_MODEL_BY_MODEL } from '../../data/chinese-equivalents';
+import { BEARING_6306_CONTENT } from '../../data/bearing-6306-content';
 
 export async function getStaticPaths() {
   return BEARINGS.map(b => ({
@@ -16,6 +17,9 @@ const m = b.model;
 const d = b.dimensions;
 const lr = b.loadRatings;
 const priceData = CHINESE_MODEL_BY_MODEL[m];
+
+// Long-form answer blocks are scoped to the 6306 page only.
+const content6306 = m === '6306' ? BEARING_6306_CONTENT : undefined;
 
 // Related bearings: same series, excluding self
 const related = BEARINGS.filter(x => x.series === b.series && x.model !== m).slice(0, 4);
