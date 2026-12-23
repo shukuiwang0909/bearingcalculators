@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import FaqJsonLd from '../../components/FaqJsonLd.astro';
 import { BEARINGS, BEARING_BY_MODEL } from '../../data/bearing-models';
 import { CHINESE_FACTORIES, CHINESE_MODEL_BY_MODEL } from '../../data/chinese-equivalents';
+import { BEARING_6306_CONTENT } from '../../data/bearing-6306-content';
 
 export async function getStaticPaths() {
   return BEARINGS.map(b => ({
@@ -16,6 +17,9 @@ const m = b.model;
 const d = b.dimensions;
 const lr = b.loadRatings;
 const priceData = CHINESE_MODEL_BY_MODEL[m];
+
+// Long-form answer blocks are scoped to the 6306 page only.
+const content6306 = m === '6306' ? BEARING_6306_CONTENT : undefined;
 
 // Related bearings: same series, excluding self
 const related = BEARINGS.filter(x => x.series === b.series && x.model !== m).slice(0, 4);
@@ -181,6 +185,118 @@ const faqItems = [
             </table>
           </div>
         </div>
+
+        {content6306 && (
+          <>
+            <!-- Worked ISO 281 L10h example (6306 only) -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-2">{content6306.workedExample.title}</h2>
+              <p class="text-sm text-theme-secondary mb-4">{content6306.workedExample.introduction}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Dynamic load rating C</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6306.workedExample.inputs.dynamicLoadRatingC} kN</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Equivalent dynamic load P</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6306.workedExample.inputs.equivalentDynamicLoadP} kN</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Speed n</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6306.workedExample.inputs.speedRpm.toLocaleString('en-US')} rpm</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Life exponent p</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6306.workedExample.inputs.lifeExponent}</p>
+                </div>
+              </div>
+              <ol class="space-y-3">
+                {content6306.workedExample.steps.map((step) => (
+                  <li class="border-l-2 accent-border pl-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-theme-muted">{step.label}</p>
+                    <p class="font-mono text-sm text-theme-primary mt-1 break-words">{step.expression}</p>
+                    <p class="text-sm text-theme-secondary mt-1">Result: <strong class="text-theme-primary">{step.result}</strong></p>
+                    {step.note && <p class="text-xs text-theme-muted mt-1">{step.note}</p>}
+                  </li>
+                ))}
+              </ol>
+              <p class="text-sm text-theme-secondary mt-4">{content6306.workedExample.conclusion}</p>
+            </div>
+
+            <!-- 6306 designation decoding -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-2">{content6306.designation.title}</h2>
+              <p class="text-sm text-theme-secondary mb-4">{content6306.designation.introduction}</p>
+              <dl class="space-y-3">
+                {content6306.designation.rows.map((row) => (
+                  <div class="flex gap-3 border-b border-theme pb-3 last:border-b-0 last:pb-0">
+                    <dt class="shrink-0 w-10 h-7 rounded bg-theme-tertiary font-mono font-semibold text-theme-primary flex items-center justify-center">{row.code}</dt>
+                    <dd class="text-sm text-theme-secondary">{row.meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p class="text-sm font-medium text-theme-primary mt-4">{content6306.designation.summary}</p>
+            </div>
+
+            <!-- Dynamic load comparison table -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-2">{content6306.comparisonTable.title}</h2>
+              <p class="text-sm text-theme-secondary">{content6306.comparisonTable.introduction}</p>
+              <p class="text-xs text-theme-muted mt-2 mb-4">{content6306.comparisonTable.basis}</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm" aria-label={content6306.comparisonTable.title}>
+                  <thead>
+                    <tr class="border-b border-theme">
+                      <th scope="col" class="text-left py-2 pr-4 text-theme-muted font-medium">Model</th>
+                      <th scope="col" class="text-right py-2 pr-4 text-theme-muted font-medium">Dynamic load rating C (kN)</th>
+                      <th scope="col" class="text-right py-2 text-theme-muted font-medium">Relative L10 at equal load</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {content6306.comparisonTable.rows.map((row) => (
+                      <tr class="border-b border-theme">
+                        <td class="py-2 pr-4 font-mono font-semibold text-theme-primary">{row.model}</td>
+                        <td class="py-2 pr-4 text-right font-mono text-theme-secondary">{row.dynamicLoadRatingC.toFixed(1)} kN</td>
+                        <td class="py-2 text-right font-mono text-theme-secondary">{row.relativeL10.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-theme-muted mt-3">{content6306.comparisonTable.note}</p>
+            </div>
+
+            <!-- Speed limits -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-2">{content6306.speedLimits.title}</h2>
+              <p class="text-sm text-theme-secondary">{content6306.speedLimits.introduction}</p>
+              <div class="grid grid-cols-2 gap-3 my-4">
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Grease lubrication limit</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6306.speedLimits.greaseRpm.toLocaleString('en-US')} rpm</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Oil lubrication limit</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6306.speedLimits.oilRpm.toLocaleString('en-US')} rpm</p>
+                </div>
+              </div>
+              <p class="text-xs text-theme-muted">{content6306.speedLimits.note}</p>
+            </div>
+
+            <!-- Internal links -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-4">Further reading</h2>
+              <div class="space-y-3">
+                {content6306.internalLinks.map((link) => (
+                  <a href={link.href} class="block group">
+                    <p class="text-sm font-semibold accent-text group-hover:underline">{link.label} →</p>
+                    <p class="text-xs text-theme-muted mt-1">{link.description}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         <!-- Brand Interchange -->
         <div class="card">
