@@ -2,12 +2,5 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bearingcalculators",
   "compatibility_date": "2025-05-01",
-  "pages_build_output_dir": "dist",
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "bearingcalculators-events",
-      "database_id": "00000000-0000-0000-0000-000000000000"
-    }
-  ]
+  "pages_build_output_dir": "dist"
 }
