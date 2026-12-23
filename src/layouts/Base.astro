@@ -36,6 +36,7 @@ const rawPath = Astro.url.pathname.replace(/\/?$/, "/");
 const canonical = canonicalProp ?? `${siteOrigin}${rawPath}`;
 const ogImage = `${siteOrigin}/og-image.png`;
 const currentPath = Astro.url.pathname;
+const loadSiteEvents = import.meta.env.PROD;
 
 const navGroups = [
   {
@@ -329,6 +330,14 @@ const siteJsonLd = [
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) closeMenu(); });
       })();
     </script>
+    <!-- Site events (production only) -->
+    {loadSiteEvents && (
+      <script>
+        import { isSiteEventsProduction } from "../config/site-events";
+        import { initSiteEvents } from "../scripts/site-events";
+        if (isSiteEventsProduction()) initSiteEvents();
+      </script>
+    )}
     <!-- GA4 custom events -->
     <script is:inline>
       (function() {
