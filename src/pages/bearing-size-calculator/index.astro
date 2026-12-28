@@ -1,0 +1,238 @@
+---
+import Base from '../../layouts/Base.astro';
+import FaqJsonLd from '../../components/FaqJsonLd.astro';
+import {
+  TITLE,
+  META_DESCRIPTION,
+  H1,
+  INTRO,
+  FIELD_LABELS,
+  SUBMIT_LABEL,
+  EMPTY_STATE,
+  SOURCE_NOTE,
+  WORKED_EXAMPLE,
+  FAQ_ITEMS,
+} from '../../data/bearing-size-calculator-content';
+import { bearingModelPath } from '../../data/bearing-size-lookup';
+
+const toolSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Bearing Size Calculator',
+  applicationCategory: 'EngineeringApplication',
+  operatingSystem: 'Web Browser',
+  url: 'https://bearingcalculators.com/bearing-size-calculator/',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description: META_DESCRIPTION,
+  featureList:
+    'Metric bore, outside diameter and width lookup to 6000, 6200 and 6300 series deep-groove ball bearing model numbers per ISO 15:2017',
+};
+
+const exampleModelPath = bearingModelPath(WORKED_EXAMPLE.resultModel);
+---
+<Base
+  title={TITLE}
+  description={META_DESCRIPTION}
+  jsonLd={toolSchema}
+  breadcrumbItems={[
+    { name: 'Bearing Size Chart', url: '/bearing-size-chart/' },
+    { name: 'Bearing Size Calculator', url: '/bearing-size-calculator/' },
+  ]}
+>
+  <FaqJsonLd items={FAQ_ITEMS} />
+
+  <section class="max-w-6xl mx-auto px-4 py-10">
+    <div class="mb-8 max-w-3xl">
+      <h1 class="text-3xl font-bold text-theme-primary mb-2">{H1}</h1>
+      <p class="text-theme-secondary">{INTRO}</p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-8">
+      <!-- Lookup form -->
+      <div class="lg:col-span-2">
+        <div class="card">
+          <h2 class="text-lg font-semibold text-theme-primary mb-4">Enter bearing dimensions</h2>
+          <form
+            id="bearing-size-form"
+            method="get"
+            action="/bearing-size-calculator/"
+            novalidate
+            aria-describedby="bearing-size-hint"
+            class="space-y-4"
+          >
+            <div class="space-y-3">
+              <div>
+                <label for="bore-input" class="block text-sm font-medium text-theme-secondary mb-1">
+                  {FIELD_LABELS.bore}
+                </label>
+                <input
+                  id="bore-input"
+                  name="bore"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  placeholder="e.g. 17"
+                  autocomplete="off"
+                  class="field w-full rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label for="od-input" class="block text-sm font-medium text-theme-secondary mb-1">
+                  {FIELD_LABELS.od}
+                </label>
+                <input
+                  id="od-input"
+                  name="od"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  placeholder="e.g. 40"
+                  autocomplete="off"
+                  class="field w-full rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label for="width-input" class="block text-sm font-medium text-theme-secondary mb-1">
+                  {FIELD_LABELS.width}
+                </label>
+                <input
+                  id="width-input"
+                  name="width"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  min="0"
+                  placeholder="e.g. 12"
+                  autocomplete="off"
+                  class="field w-full rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              class="w-full accent-bg hover:opacity-90 text-sm font-semibold py-2.5 rounded-lg transition-colors"
+              style="color:#07090c;"
+            >
+              {SUBMIT_LABEL}
+            </button>
+            <p id="bearing-size-hint" class="text-xs text-theme-muted">
+              All three dimensions are required and must be positive numbers in millimetres. The lookup returns exact ISO 15:2017 matches only — no interpolation or rounding.
+            </p>
+            <noscript>
+              <p class="text-xs text-theme-muted">
+                The interactive lookup needs JavaScript. You can still browse the
+                <a href="/bearing-size-chart/" class="accent-text hover:underline">bearing size chart</a>.
+              </p>
+            </noscript>
+          </form>
+        </div>
+
+        <div class="disclaimer rounded-lg p-4 mt-4 text-sm">
+          <p>{SOURCE_NOTE}</p>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="lg:col-span-3 space-y-4">
+        <div
+          id="bearing-size-result"
+          class="result-panel rounded-xl p-6"
+          role="region"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-label="Bearing size lookup result"
+          tabindex="-1"
+        >
+          <p class="text-sm text-theme-secondary">{EMPTY_STATE}</p>
+        </div>
+
+        <div class="card">
+          <h2 class="text-lg font-semibold text-theme-primary mb-2">{WORKED_EXAMPLE.heading}</h2>
+          <p class="text-sm text-theme-secondary mb-4">{WORKED_EXAMPLE.summary}</p>
+          <div class="grid sm:grid-cols-2 gap-3 mb-4">
+            <div class="bg-theme-tertiary rounded-lg p-3 text-sm text-theme-primary">
+              <span class="block">{WORKED_EXAMPLE.requiredInputsNote}</span>
+            </div>
+            <div class="bg-theme-tertiary rounded-lg p-3 text-sm text-theme-primary">
+              <span class="block">{WORKED_EXAMPLE.decodedResultNote}</span>
+              <a
+                href={exampleModelPath}
+                class="inline-block mt-1 font-mono font-semibold accent-text hover:underline"
+              >
+                {WORKED_EXAMPLE.resultModel} bearing specifications →
+              </a>
+            </div>
+          </div>
+          <p class="text-xs uppercase tracking-widest text-theme-muted mb-2">Further checked examples</p>
+          <ul class="space-y-1 text-sm">
+            {WORKED_EXAMPLE.furtherExamples.map((example) => (
+              <li>
+                <a
+                  href={bearingModelPath(example.model)}
+                  class="font-mono font-semibold accent-text hover:underline"
+                >
+                  {example.model}
+                </a>
+                <span class="text-theme-secondary">
+                  {' '}— bore {example.bore} mm × outside diameter {example.od} mm × width {example.width} mm
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related tools and pages -->
+    <div class="card mt-8 max-w-3xl">
+      <h2 class="text-lg font-semibold text-theme-primary mb-3">Related tools and bearing pages</h2>
+      <ul class="space-y-2 text-sm">
+        <li>
+          <a href="/bearing-life-calculator/" class="accent-text hover:underline">Bearing Life Calculator</a>
+          <span class="text-theme-secondary"> — calculate ISO 281 L10 rating life for a matched model.</span>
+        </li>
+        <li>
+          <a href="/bearing-size-chart/" class="accent-text hover:underline">Bearing Size Chart</a>
+          <span class="text-theme-secondary"> — full 6000, 6200 and 6300 series dimensions, load ratings and speed limits.</span>
+        </li>
+        <li>
+          <a href="/6203-bearing/" class="accent-text hover:underline">6203 Bearing</a>
+          <span class="text-theme-secondary"> — 17 × 40 × 12 mm.</span>
+        </li>
+        <li>
+          <a href="/6204-bearing/" class="accent-text hover:underline">6204 Bearing</a>
+          <span class="text-theme-secondary"> — 20 × 47 × 14 mm.</span>
+        </li>
+        <li>
+          <a href="/6306-bearing/" class="accent-text hover:underline">6306 Bearing</a>
+          <span class="text-theme-secondary"> — 30 × 72 × 19 mm.</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- FAQ -->
+    <div class="mt-12">
+      <h2 class="text-2xl font-bold text-theme-primary mb-5">Frequently Asked Questions</h2>
+      <div class="space-y-3 max-w-3xl">
+        {FAQ_ITEMS.map((item) => (
+          <details class="card group">
+            <summary class="cursor-pointer font-medium text-theme-primary text-sm list-none flex justify-between items-center gap-4">
+              {item.question}
+              <svg class="w-4 h-4 flex-shrink-0 text-theme-muted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </summary>
+            <p class="mt-3 text-sm text-theme-secondary leading-relaxed">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initBearingSizeCalculator } from '../../scripts/bearing-size-calculator';
+  initBearingSizeCalculator();
+</script>
