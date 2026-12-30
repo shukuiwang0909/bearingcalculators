@@ -443,6 +443,126 @@ export const BEARINGS: BearingData[] = [
   },
 ];
 
+// ─── 6004 long-form content (slug-scoped answer blocks) ─────────────────────
+
+export interface Bearing6004WorkedExampleStep {
+  label: string;
+  expression: string;
+  result: string;
+  note?: string;
+}
+
+export interface Bearing6004Content {
+  slug: string;
+  workedExample: {
+    title: string;
+    introduction: string;
+    methodSource: string;
+    inputs: {
+      dynamicLoadRatingC: number;
+      equivalentDynamicLoadP: number;
+      speedRpm: number;
+      lifeExponent: number;
+    };
+    inputNote: string;
+    steps: Bearing6004WorkedExampleStep[];
+    conclusion: string;
+    serviceLifeNote: string;
+  };
+  designation: {
+    title: string;
+    introduction: string;
+    rows: { code: string; meaning: string }[];
+    summary: string;
+  };
+  internalLinks: { href: string; label: string; description: string }[];
+}
+
+export const BEARING_6004_CONTENT: Bearing6004Content = {
+  slug: '6004-bearing',
+  workedExample: {
+    title: 'Worked ISO 281 L10h example for the 6004 bearing',
+    introduction:
+      'The 6004 has a dynamic load rating C = 9.38 kN. The following is a reproducible basic rating-life calculation using the ISO 281:2007 method, with clearly stated assumed inputs.',
+    methodSource:
+      'Method source: ISO 281:2007, Rolling bearings — Dynamic load ratings and rating life, basic rating-life formula L10 = (C/P)^p, with life exponent p = 3 for ball bearings (ISO 281:2007, §4.1).',
+    inputs: {
+      dynamicLoadRatingC: 9.38,
+      equivalentDynamicLoadP: 2,
+      speedRpm: 3000,
+      lifeExponent: 3,
+    },
+    inputNote:
+      'Only C = 9.38 kN is a catalogue value for this bearing. P = 2 kN and n = 3,000 rpm are illustrative assumed inputs chosen for this example — they are not catalogue data, not measured service conditions, and not required operating conditions. Substitute your own application values to re-run the calculation.',
+    steps: [
+      {
+        label: 'Load ratio',
+        expression: 'C / P = 9.38 kN / 2 kN = 4.69',
+        result: '4.69 (dimensionless)',
+      },
+      {
+        label: 'Basic rating life in millions of revolutions',
+        expression: 'L10 = (C / P)^p = 4.69^3 = 103.2 million revolutions',
+        result: '≈ 103.2 million revolutions',
+        note: '4.69^3 = 4.69 × 4.69 × 4.69 = 103.16, rounded to 103.2.',
+      },
+      {
+        label: 'Convert to operating hours',
+        expression: 'L10h = 10^6 / (60 × 3,000) × 103.2 = 573 hours',
+        result: '≈ 573 hours at 90% reliability',
+        note: 'L10h = L10 × 10^6 / (60 × n), with n in rpm. 10^6 / (60 × 3,000) = 5.556, and 5.556 × 103.2 = 573.3, rounded to 573.',
+      },
+    ],
+    conclusion:
+      'With C = 9.38 kN, the assumed P = 2 kN and n = 3,000 rpm, the 6004 bearing has a basic rating life L10 of approximately 103.2 million revolutions, equivalent to approximately 573 operating hours at 90% reliability.',
+    serviceLifeNote:
+      'This is the ISO 281 basic rating life — a standardized comparison value at 90% reliability under reference conditions. It is not a prediction of actual service life, which also depends on lubrication, contamination, mounting, fits, temperature and vibration.',
+  },
+  designation: {
+    title: 'What the 6004 designation means',
+    introduction:
+      'The 6004 number follows the standard rolling bearing designation structure: bearing type, diameter series and bore code.',
+    rows: [
+      {
+        code: '6',
+        meaning: 'Deep-groove ball bearing — carries radial loads and moderate axial loads in both directions.',
+      },
+      {
+        code: '0',
+        meaning: 'Diameter series 0 — the extra-thin/light cross-section of the 6000 series, giving a smaller OD than the 6200 series at the same bore.',
+      },
+      {
+        code: '04',
+        meaning: 'Bore code 04 — for bore codes 04 and above, multiply by 5: 04 × 5 = 20 mm bore diameter.',
+      },
+    ],
+    summary:
+      '6004 therefore identifies a deep-groove ball bearing in diameter series 0 with a 20 mm bore.',
+  },
+  internalLinks: [
+    {
+      href: '/bearing-life-calculator/',
+      label: 'ISO 281 bearing life calculator',
+      description: 'Enter C, P and rpm to calculate L10 life in million revolutions and operating hours for any bearing, including the 6004.',
+    },
+    {
+      href: '/bearing-size-chart/',
+      label: 'Bearing size chart',
+      description: 'Compare 6004 dimensions and load ratings with the full 6000, 6200 and 6300 series range.',
+    },
+    {
+      href: '/6005-bearing/',
+      label: '6005 bearing — next size up',
+      description: '25 mm bore, 47 mm OD in the same extra-thin 6000 series, with C = 11.2 kN.',
+    },
+    {
+      href: '/6006-bearing/',
+      label: '6006 bearing — 30 mm bore',
+      description: '30 mm bore, 55 mm OD, C = 13.3 kN — the same thin-section design for larger shafts.',
+    },
+  ],
+};
+
 // ─── Lookup helpers ───────────────────────────────────────────────────────────
 
 export const BEARING_BY_MODEL = Object.fromEntries(
