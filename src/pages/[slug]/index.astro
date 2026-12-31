@@ -4,6 +4,7 @@ import FaqJsonLd from '../../components/FaqJsonLd.astro';
 import { BEARINGS, BEARING_BY_MODEL } from '../../data/bearing-models';
 import { CHINESE_FACTORIES, CHINESE_MODEL_BY_MODEL } from '../../data/chinese-equivalents';
 import { BEARING_6306_CONTENT } from '../../data/bearing-6306-content';
+import { BEARING_6006_CONTENT } from '../../data/bearing-6006-content';
 
 export async function getStaticPaths() {
   return BEARINGS.map(b => ({
@@ -18,15 +19,24 @@ const d = b.dimensions;
 const lr = b.loadRatings;
 const priceData = CHINESE_MODEL_BY_MODEL[m];
 
-// Long-form answer blocks are scoped to the 6306 page only.
+// Long-form answer blocks are scoped to the 6306 and 6006 pages only.
 const content6306 = m === '6306' ? BEARING_6306_CONTENT : undefined;
+const content6006 = m === '6006' ? BEARING_6006_CONTENT : undefined;
+
+// Search-facing metadata for the 6006 page (states size, C rating and the
+// worked life calculation; no unsupported ranking or performance claims).
+const SEO_6006 = {
+  title: '6006 Bearing — 30×55×13 mm, C=13.3 kN & ISO 281 Worked L10h Life | BearingCalculators',
+  description:
+    '6006 bearing: 30×55×13 mm, C=13.3 kN. Worked ISO 281:2007 example — C/P=6.65 gives L10≈294.1 million revolutions and L10h≈1,634 h at 3,000 rpm. Specs, interchange & quote.',
+};
 
 // Related bearings: same series, excluding self
 const related = BEARINGS.filter(x => x.series === b.series && x.model !== m).slice(0, 4);
 
 // SEO
-const title = b.seo.title;
-const description = b.seo.description;
+const title = m === '6006' ? SEO_6006.title : b.seo.title;
+const description = m === '6006' ? SEO_6006.description : b.seo.description;
 
 // Product schema
 const productJsonLd = {
@@ -185,6 +195,78 @@ const faqItems = [
             </table>
           </div>
         </div>
+
+        {content6006 && (
+          <>
+            <!-- Worked ISO 281 L10h example (6006 only) -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-2">{content6006.workedExample.title}</h2>
+              <p class="text-sm text-theme-secondary mb-3">{content6006.workedExample.introduction}</p>
+              <p class="text-xs text-theme-muted border-l-2 accent-border pl-3 mb-4">{content6006.workedExample.methodSource}</p>
+              <h3 class="text-sm font-semibold text-theme-primary mb-3">Inputs</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Dynamic load rating C (catalogue)</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6006.workedExample.inputs.dynamicLoadRatingC} kN</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Equivalent dynamic load P (illustrative)</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6006.workedExample.inputs.equivalentDynamicLoadP} kN</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Speed n (illustrative)</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6006.workedExample.inputs.speedRpm.toLocaleString('en-US')} rpm</p>
+                </div>
+                <div class="bg-theme-tertiary rounded-lg p-3">
+                  <p class="text-xs text-theme-muted">Life exponent p (ball bearing)</p>
+                  <p class="font-semibold text-theme-primary mt-0.5 font-mono text-sm">{content6006.workedExample.inputs.lifeExponent}</p>
+                </div>
+              </div>
+              <p class="text-xs text-theme-muted mb-5">{content6006.workedExample.inputNote}</p>
+              <ol class="space-y-3">
+                {content6006.workedExample.steps.map((step) => (
+                  <li class="border-l-2 accent-border pl-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-theme-muted">{step.label}</p>
+                    <p class="font-mono text-sm text-theme-primary mt-1 break-words">{step.expression}</p>
+                    <p class="text-sm text-theme-secondary mt-1">Result: <strong class="text-theme-primary">{step.result}</strong></p>
+                    {step.note && <p class="text-xs text-theme-muted mt-1">{step.note}</p>}
+                  </li>
+                ))}
+              </ol>
+              <p class="text-sm text-theme-secondary mt-4">{content6006.workedExample.conclusion}</p>
+              <p class="text-sm text-theme-secondary mt-2">{content6006.workedExample.reliabilityNote}</p>
+              <p class="text-xs text-theme-muted border-l-2 accent-border pl-3 mt-3">{content6006.workedExample.serviceLifeNote}</p>
+            </div>
+
+            <!-- 6006 designation decoding -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-2">{content6006.designation.title}</h2>
+              <p class="text-sm text-theme-secondary mb-4">{content6006.designation.introduction}</p>
+              <dl class="space-y-3">
+                {content6006.designation.rows.map((row) => (
+                  <div class="flex gap-3 border-b border-theme pb-3 last:border-b-0 last:pb-0">
+                    <dt class="shrink-0 w-10 h-7 rounded bg-theme-tertiary font-mono font-semibold text-theme-primary flex items-center justify-center">{row.code}</dt>
+                    <dd class="text-sm text-theme-secondary">{row.meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p class="text-sm font-medium text-theme-primary mt-4">{content6006.designation.summary}</p>
+            </div>
+
+            <!-- Internal links (6006 only) -->
+            <div class="card">
+              <h2 class="text-lg font-semibold text-theme-primary mb-4">Further reading</h2>
+              <div class="space-y-3">
+                {content6006.internalLinks.map((link) => (
+                  <a href={link.href} class="block group">
+                    <p class="text-sm font-semibold accent-text group-hover:underline">{link.label} →</p>
+                    <p class="text-xs text-theme-muted mt-1">{link.description}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         {content6306 && (
           <>
