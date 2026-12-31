@@ -436,8 +436,8 @@ export const BEARINGS: BearingData[] = [
     availability: { status: 'in-stock', leadTime: '3-7 days', moq: 20, priceTier: 'budget' },
     standards: { iso: 'ISO 15:2017', din: 'DIN 625', jis: 'JIS B 1521' },
     seo: {
-      title: '6006 Bearing — 30×55×13mm Dimensions, Spec & Interchange | BearingCalculators',
-      description: '6006 bearing: bore 30mm, OD 55mm, width 13mm. Thin-section motor bearing. C=13.3kN. Smaller cross-section than 6206/6306. SKF/NSK equivalents. Free quote.',
+      title: '6006 Bearing — 30×55×13 mm, C=13.3 kN & ISO 281 Worked L10h Life | BearingCalculators',
+      description: '6006 bearing: 30×55×13 mm, C=13.3 kN. Worked ISO 281:2007 example — C/P=6.65 gives L10≈294.1 million revolutions and L10h≈1,634 h at 3,000 rpm. Specs, interchange & quote.',
       h1: '6006 Bearing Specifications',
     },
   },
