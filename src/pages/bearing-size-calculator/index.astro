@@ -12,6 +12,10 @@ import {
   SOURCE_NOTE,
   WORKED_EXAMPLE,
   FAQ_ITEMS,
+  REVERSE_LOOKUP_HEADING,
+  REVERSE_LOOKUP_COPY,
+  PARTIAL_LOOKUP_HEADING,
+  PARTIAL_LOOKUP_COPY,
 } from '../../data/bearing-size-calculator-content';
 import { bearingModelPath } from '../../data/bearing-size-lookup';
 
@@ -61,6 +65,21 @@ const exampleModelPath = bearingModelPath(WORKED_EXAMPLE.resultModel);
             class="space-y-4"
           >
             <div class="space-y-3">
+              <div>
+                <label for="model-input" class="block text-sm font-medium text-theme-secondary mb-1">
+                  Model number (optional)
+                </label>
+                <input
+                  id="model-input"
+                  name="model"
+                  type="text"
+                  inputmode="text"
+                  placeholder="e.g. 6306"
+                  autocomplete="off"
+                  class="field w-full rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+              <p class="text-xs text-theme-muted">— or enter one to three dimensions (mm) —</p>
               <div>
                 <label for="bore-input" class="block text-sm font-medium text-theme-secondary mb-1">
                   {FIELD_LABELS.bore}
@@ -118,7 +137,7 @@ const exampleModelPath = bearingModelPath(WORKED_EXAMPLE.resultModel);
               {SUBMIT_LABEL}
             </button>
             <p id="bearing-size-hint" class="text-xs text-theme-muted">
-              All three dimensions are required and must be positive numbers in millimetres. The lookup returns exact ISO 15:2017 matches only — no interpolation or rounding.
+              Enter a model number, or any one to three of bore, outside diameter and width as positive numbers in millimetres (mm). Partial dimensions can return multiple exact matches. The lookup returns exact ISO 15:2017 chart matches only — no interpolation, approximation or invented values.
             </p>
             <noscript>
               <p class="text-xs text-theme-muted">
@@ -131,6 +150,16 @@ const exampleModelPath = bearingModelPath(WORKED_EXAMPLE.resultModel);
 
         <div class="disclaimer rounded-lg p-4 mt-4 text-sm">
           <p>{SOURCE_NOTE}</p>
+        </div>
+
+        <div class="card mt-4">
+          <h2 class="text-base font-semibold text-theme-primary mb-2">{REVERSE_LOOKUP_HEADING}</h2>
+          <p class="text-sm text-theme-secondary">{REVERSE_LOOKUP_COPY}</p>
+        </div>
+
+        <div class="card mt-4">
+          <h2 class="text-base font-semibold text-theme-primary mb-2">{PARTIAL_LOOKUP_HEADING}</h2>
+          <p class="text-sm text-theme-secondary">{PARTIAL_LOOKUP_COPY}</p>
         </div>
       </div>
 
