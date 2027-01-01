@@ -49,6 +49,22 @@ export const SUBMIT_LABEL = 'Find bearing model';
 
 export const RESULTS_HEADING = 'Matching bearing models';
 
+export const REVERSE_LOOKUP_HEADING = 'Look up dimensions from a model number';
+
+export const REVERSE_LOOKUP_COPY =
+  'You can also work in the reverse direction: enter a standard 6000, 6200 or 6300 series model number, such as 6306, to see its ISO 15:2017 boundary dimensions. Model 6306 decodes to a bore of 30 mm, an outside diameter of 72 mm and a width of 19 mm (30×72×19 mm). The decoded dimensions are returned from the site bearing size chart data and are shown in millimetres (mm); the calculator never interpolates or estimates missing values.';
+
+export const PARTIAL_LOOKUP_HEADING = 'Partial dimensions: one or two values';
+
+export const PARTIAL_LOOKUP_COPY =
+  'Entering any one or two of bore, outside diameter and width — for example a bore of 30 mm on its own — lists every model in the 6000, 6200 and 6300 series data whose dimensions match exactly. Partial inputs can return multiple exact matches: a 30 mm bore returns every chart-backed model with a 30 mm bore, such as 6006 (30×55×13 mm), 6206 (30×62×16 mm) and 6306 (30×72×19 mm). Results are exact chart matches only; no interpolation, approximate matches or invented values are shown.';
+
+export const MULTIPLE_MATCHES_NOTE =
+  'One or two dimensions can match several models. Every result is an exact ISO 15:2017 boundary-dimension match from the site bearing data, in millimetres (mm).';
+
+export const MODEL_EXAMPLE_NOTE =
+  'Example: model 6306 → bore 30 mm × outside diameter 72 mm × width 19 mm (30×72×19 mm), ISO 15:2017 dimension series 03. Example: bore 30 mm → all matching models in the chart data (6006, 6206, 6306).';
+
 export const EMPTY_STATE =
   'Enter the bore, outside diameter and width in millimetres, then choose Find bearing model to see matching bearing model numbers.';
 
@@ -85,6 +101,16 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: 'What bearing is 17 × 40 × 12 mm?',
     answer:
       'A 17 mm bore, 40 mm outside diameter and 12 mm width match a 6203 deep-groove ball bearing. Other checked examples are 20 mm × 47 mm × 14 mm → 6204 and 30 mm × 72 mm × 19 mm → 6306.',
+  },
+  {
+    question: 'How do I find bearing dimensions from a model number?',
+    answer:
+      'Enter a standard model number such as 6306 and the calculator returns its ISO 15:2017 boundary dimensions from the site bearing data: bore 30 mm, outside diameter 72 mm and width 19 mm (30×72×19 mm). Dimensions are always shown in millimetres, and no value is interpolated or estimated.',
+  },
+  {
+    question: 'What happens if I enter only one or two dimensions?',
+    answer:
+      'One or two dimensions can return multiple exact matches. For example, entering only a 30 mm bore lists every chart-backed model with a 30 mm bore: 6006 (30×55×13 mm), 6206 (30×62×16 mm) and 6306 (30×72×19 mm). The lookup lists exact ISO 15:2017 matches only — it never interpolates or invents approximate results.',
   },
   {
     question: 'Which bearing series and standard does the calculator cover?',
