@@ -11,8 +11,14 @@
 // 30 mm bore × 72 mm OD × 19 mm width (SKF 6306: 30×72×19 mm). A near miss such as
 // 17×41×12 mm is not an ISO 15:2017 combination and therefore yields no match.
 //
-// No interpolation, nearest-fit or derived bearing numbers are produced here: only exact
-// matches on all three finite positive inputs are returned.
+// Reverse lookup is equally exact: model 6306 decodes to bore 30 mm × OD 72 mm × width 19 mm.
+// A single dimension can match several models — e.g. bore 30 mm matches 6006 (30×55×13 mm),
+// 6206 (30×62×16 mm) and 6306 (30×72×19 mm) — so partial inputs can return multiple matches
+// and every match is an exact chart entry, never an approximation.
+//
+// No interpolation, nearest-fit or derived bearing numbers are produced here: results are
+// exact chart rows matching every supplied input, and missing or unknown values never yield
+// a derived answer.
 
 import { BEARINGS } from './bearing-models';
 
@@ -61,21 +67,90 @@ function isPositiveFinite(value: unknown): value is number {
 }
 
 /**
- * Exact-match lookup: returns rows whose bore, OD and width all equal the supplied
- * millimetre values. Missing, blank, non-numeric, non-finite, zero or negative inputs
- * return an empty array — never a guessed, interpolated or nearest bearing.
+ * Exact-match dimension lookup on the supplied millimetre values. Any nonempty
+ * subset of bore, OD and width is honoured: each supplied dimension must match
+ * exactly, and every matching 6000/6200/6300 series row is returned. Partial
+ * inputs (one or two dimensions) can therefore return multiple models — e.g.
+ * bore 30 mm returns 6006, 6206 and 6306 — while a full three-dimension query
+ * such as 17×40×12 mm returns only 6203.
+ *
+ * Inputs that are absent (undefined) are simply not filtered on. Inputs that are
+ * present but invalid — blank strings, non-numeric values, NaN, Infinity, zero
+ * or negatives — make the whole query return an empty array: never a guessed,
+ * interpolated or nearest bearing.
  */
 export function matchBearingBySize(
   rows: readonly BearingSizeRow[],
   query: BearingSizeQuery = {},
 ): BearingSizeRow[] {
   const { bore, od, width } = query;
-  if (!isPositiveFinite(bore) || !isPositiveFinite(od) || !isPositiveFinite(width)) {
+  const supplied: { value: unknown; field: 'boreMm' | 'odMm' | 'widthMm' }[] = [
+    { value: bore, field: 'boreMm' },
+    { value: od, field: 'odMm' },
+    { value: width, field: 'widthMm' },
+  ];
+  const active = supplied.filter((entry) => entry.value !== undefined && entry.value !== null && entry.value !== '');
+  if (active.length === 0) {
     return [];
   }
-  return rows.filter(
-    (row) => row.boreMm === bore && row.odMm === od && row.widthMm === width,
+  for (const entry of active) {
+    if (!isPositiveFinite(entry.value)) {
+      return [];
+    }
+  }
+  return rows.filter((row) =>
+    active.every((entry) => row[entry.field] === (entry.value as number)),
   );
+}
+
+/** Loose user-typed model strings that still identify a standard 6xxx model. */
+const MODEL_INPUT_PATTERN = /^\s*(\d{4})(?:\s*(?:bearing|ball\s+bearing))?(?:[-\s]?[A-Za-z0-9/]*)?\s*$/i;
+
+/** Valid ISO 15:2017 boundary-dimension models tracked on this site. */
+const TRACKED_MODEL_PATTERN = /^[63]0\d{2}$/;
+
+export type ModelLookupResult =
+  | { ok: true; model: string; rows: BearingSizeRow[] }
+  | { ok: false; error: string };
+
+/**
+ * Normalizes a visitor-typed model string such as '6306', '6306 bearing' or
+ * ' 6306 ' to a bare four-digit model number. Returns null for incomplete or
+ * malformed input (empty strings, non-4-digit codes, dimension strings like
+ * '30x72x19') so callers can show a clear error instead of a stale guess.
+ */
+export function normalizeBearingModel(input: unknown): string | null {
+  if (typeof input !== 'string') {
+    return null;
+  }
+  const match = MODEL_INPUT_PATTERN.exec(input);
+  if (!match) {
+    return null;
+  }
+  const model = match[1];
+  return TRACKED_MODEL_PATTERN.test(model) ? model : null;
+}
+
+/**
+ * Reverse lookup: resolves a standard 6000/6200/6300 series model number to its
+ * verified ISO 15:2017 boundary dimensions from the chart (e.g. '6306' ->
+ * bore 30 mm × OD 72 mm × width 19 mm). Invalid or incomplete input returns an
+ * explicit error result; a well-formed but untracked model returns ok with an
+ * empty rows array. Missing or unknown values are never derived.
+ */
+export function matchBearingByModel(
+  rows: readonly BearingSizeRow[],
+  input: unknown,
+): ModelLookupResult {
+  const model = normalizeBearingModel(input);
+  if (model === null) {
+    return {
+      ok: false,
+      error:
+        'Enter a standard 6000, 6200 or 6300 series model number (for example 6306) to look up its ISO 15:2017 boundary dimensions in mm.',
+    };
+  }
+  return { ok: true, model, rows: rows.filter((row) => row.model === model) };
 }
 
 /**
